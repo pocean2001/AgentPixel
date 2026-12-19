@@ -1,6 +1,6 @@
-# 协议速查（来自 CH582_RGB2812 固件）
+# 协议速查（AgentPixel 配套固件）
 
-配套固件：CH582_RGB2812（CH582F，WS2812）。设备 VID:PID = `0C21:0130`，
+配套固件：AgentPixel（WS2812）。设备 VID:PID = `0C21:0130`，
 USB 复合设备：MI_00 = HID（iface0，usage page 0xFF00），MI_01 = CDC-ACM（串口）。
 
 ## 1. HID — VibeKey 64B 帧
@@ -27,7 +27,7 @@ USB 复合设备：MI_00 = HID（iface0，usage page 0xFF00），MI_01 = CDC-ACM
 | 0x13 | PATTERN_CFG | slot,frames,interval,flags,r,g,b | 配置并进入 PATTERN 播放 |
 | 0x14 | STREAM | flags,data[60] | 实时帧流：逐包组帧，帧齐自动 flush（固件 ≥ 2.1-STREAM） |
 
-`0x14 STREAM` 详解：`[2]=flags`（bit0=编码 0 调色板索引 1B/像素 / 1 RGB24 3B/像素；bit1=帧齐回 ACK；bit2=帧复位，建议每帧首包置位）；`[3..62]=60B 数据`。帧满设备颗数即自动 flush 并复位索引，可连续无限流。调色板与 PATTERN 共用（1=主色，12–15=主色 25/50/75/100% 亮度阶），亮度沿用 gEffect.brightness。实测：64 颗调色板帧 2 包，固件侧上限 ~500fps（SPI 刷写 1.9ms）；256 颗硬顶 135.6fps（刷写 7.4ms，实测吻合）。CDC 通道不支持（AT 行组帧与二进制流冲突）。
+`0x14 STREAM` 详解：`[2]=flags`（bit0=编码 0 调色板索引 1B/像素 / 1 RGB24 3B/像素；bit1=帧齐回 ACK；bit2=帧复位，建议每帧首包置位）；`[3..62]=60B 数据`。帧满设备颗数即自动 flush 并复位索引，可连续无限流。调色板与 PATTERN 共用（1=主色，12–15=主色 25/50/75/100% 亮度阶），亮度沿用 gEffect.brightness。实测：64 颗调色板帧 2 包，固件侧上限 ~500fps（整帧刷写 1.9ms）；256 颗硬顶 135.6fps（刷写 7.4ms，实测吻合）。CDC 通道不支持（AT 行组帧与二进制流冲突）。
 
 应答：`0x06` ACK / `0x07` NAK，`[2]=status`（0=OK），`[3..5]=回显`，`[8]=XOR([1..8])`。
 
@@ -90,19 +90,17 @@ PATTERN 的 param：
 
 ## 6. 硬件
 
-- MCU：CH582F（QFN28），SPI0-DMA 驱动 WS2812，PA14/MOSI（pin26）接 DIN。
+- 灯带 DIN 由板载 MOSI 引脚直驱（引脚定义不随文档发布）。
 - 编码：GRB，3bit@2.5MHz（0=100b，1=110b），复位 70.4us。
 - 默认 64 颗（8×8）；颗数 1..256 可配。上电 19 步自检约 7 秒。
 - 电平：GPIO 3.3V；5V 供电灯板需电平转换 + 共地。
 
 ## 7. 4PWM RGBW 板（`rgbw_4pwm`，另一套固件）
 
-4PWM 固件工程：CH582_AgentPixel_4PWM，同样 VID:PID=`0C21:0130`
+4PWM 板同样 VID:PID=`0C21:0130`（固件工程未随仓库发布）
 （复合设备 HID+CDC 沿用），但**没有** WS2812 / 8×8 帧缓冲。
 
-硬件：PWMX4=PA12(pin28)→R，PWMX5=PA13(pin27)→G，PWMX7=PB4(pin15)→B，
-PWMX9=PB7(pin14)→W；Fout=60MHz/60/256=3906Hz，8bit，低有效（共阳灯）。
-避开 USB(PB10/11)、UART1 调试(PA9/PA8)、TIO(PB14)、RST(PB23)。
+硬件：4 路 PWM 直驱 RGBW，8bit，低有效（共阳灯），R/G/B/W 四通道。
 
 ### HID 扩展命令
 

@@ -2,9 +2,9 @@
 name: agent-pixel
 display_name: AgentPixel 灯板控制
 display_name_en: AgentPixel LED Matrix Control
-description: '通过 HID(VibeKey 帧) 或 CDC(AT 指令) 双通道控制 CH582 RGB2812 WS2812 灯板(VID:PID=0C21:0130)，支持 square_8_8(8x8/64颗) 与 singlerow_18(单列18颗) 板级(选板自动带颗数并屏蔽不适用模式)——设置 10 种基础模式(跑马/呼吸/彩虹/扫描等)、显示 8 种内置图案、写字母数字(8x8点阵)、画自定义图形、上下/左右翻滚动画(速度颜色可配或随机)、创作帧序列、实时帧流高帧率自绘动画(stream, 170fps+)、状态形状图标UI(箭头=运行/双杠=暂停/方框=停止等, 握手自动适配板型)；并能把 WorkBuddy/Codex 会话状态(running/busy/waiting/idle/offline)映射成灯效(如 run 幻彩跑马灯、idle 绿色呼吸灯)，映射可用命令配置。当用户说"灯板显示XX""让LED显示笑脸/字母A/星星""跑马灯/呼吸灯/彩虹""上下滚动/左右翻滚""随机灯效""换个颜色亮度""熄灯""查灯板状态""按工作状态变色/状态灯/干活时跑马灯空闲时呼吸/配置状态灯"时使用。触发词: 灯板、LED、WS2812、RGB、点阵、单列灯带、18颗灯、4路PWM、double_rgb、rgbw_4pwm、板级定义、跑马灯、呼吸灯、彩虹、翻滚、滚动、画图形、写字母、状态灯、状态图标、状态联动、箭头、暂停、停止、AgentPixel。'
-description_zh: '双通道(HID VibeKey 帧 + CDC AT 指令)控制 CH582 RGB2812 RGB 灯板(0C21:0130)，支持 square_8_8(8x8/64颗) 与 singlerow_18(单列18颗) 板级定义。覆盖 10 种基础模式、8 种内置图案、8x8 字母数字与自定义点阵、上下左右翻滚动画、随机生成灯效与帧序列创作、实时帧流高帧率动画、状态形状图标UI(握手识别板型自动适配)；支持 WorkBuddy/Codex 会话状态映射为灯效(状态灯)，映射可命令配置。需要灯板 USB 插入并已烧录配套固件，状态灯需先 install 注册 hook。'
-description_en: 'Control a CH582 RGB2812 WS2812 board (0C21:0130) with square_8_8 (8x8/64 LEDs) and singlerow_18 (single row of 18) board profiles, over dual channels (HID VibeKey frames + CDC AT commands): 10 base modes, 8 built-in shapes, 8x8 letters/digits and custom bitmaps, up/down/left/right scrolling with configurable or random speed/color, frame-sequence authoring, real-time frame streaming for high-fps animations (stream command), status shape-icon UI with board-type handshake detection, and configurable WorkBuddy/Codex session-state-to-effect mapping (status light, enabled via hook install). Requires the board plugged in with matching firmware.'
+description: '通过 HID(VibeKey 帧) 或 CDC(AT 指令) 双通道控制 AgentPixel WS2812 灯板(VID:PID=0C21:0130)，支持 square_8_8(8x8/64颗) 与 singlerow_18(单列18颗) 板级(选板自动带颗数并屏蔽不适用模式)——设置 10 种基础模式(跑马/呼吸/彩虹/扫描等)、显示 8 种内置图案、写字母数字(8x8点阵)、画自定义图形、上下/左右翻滚动画(速度颜色可配或随机)、创作帧序列、实时帧流高帧率自绘动画(stream, 170fps+)、状态形状图标UI(箭头=运行/双杠=暂停/方框=停止等, 握手自动适配板型)；并能把 WorkBuddy/Codex 会话状态(running/busy/waiting/idle/offline)映射成灯效(如 run 幻彩跑马灯、idle 绿色呼吸灯)，映射可用命令配置。当用户说"灯板显示XX""让LED显示笑脸/字母A/星星""跑马灯/呼吸灯/彩虹""上下滚动/左右翻滚""随机灯效""换个颜色亮度""熄灯""查灯板状态""按工作状态变色/状态灯/干活时跑马灯空闲时呼吸/配置状态灯"时使用。触发词: 灯板、LED、WS2812、RGB、点阵、单列灯带、18颗灯、4路PWM、double_rgb、rgbw_4pwm、板级定义、跑马灯、呼吸灯、彩虹、翻滚、滚动、画图形、写字母、状态灯、状态图标、状态联动、箭头、暂停、停止、AgentPixel。'
+description_zh: '双通道(HID VibeKey 帧 + CDC AT 指令)控制 AgentPixel RGB 灯板(0C21:0130)，支持 square_8_8(8x8/64颗) 与 singlerow_18(单列18颗) 板级定义。覆盖 10 种基础模式、8 种内置图案、8x8 字母数字与自定义点阵、上下左右翻滚动画、随机生成灯效与帧序列创作、实时帧流高帧率动画、状态形状图标UI(握手识别板型自动适配)；支持 WorkBuddy/Codex 会话状态映射为灯效(状态灯)，映射可命令配置。需要灯板 USB 插入并已烧录配套固件，状态灯需先 install 注册 hook。hook 优先使用原生二进制 agent-pixel-hook.exe(零 Python 依赖, 冷启动 ~40ms, 从 GitHub Release 下载放 ~/.workbuddy/agent-pixel/bin/ 或随 skill bin/ 分发), 无二进制时自动回退 Python。'
+description_en: 'Control an AgentPixel WS2812 board (0C21:0130) with square_8_8 (8x8/64 LEDs) and singlerow_18 (single row of 18) board profiles, over dual channels (HID VibeKey frames + CDC AT commands): 10 base modes, 8 built-in shapes, 8x8 letters/digits and custom bitmaps, up/down/left/right scrolling with configurable or random speed/color, frame-sequence authoring, real-time frame streaming for high-fps animations (stream command), status shape-icon UI with board-type handshake detection, and configurable WorkBuddy/Codex session-state-to-effect mapping (status light, enabled via hook install). Requires the board plugged in with matching firmware.'
 examples_zh:
 - '灯板显示个笑脸'
 - '显示字母A，蓝色，亮度20%'
@@ -13,15 +13,15 @@ examples_en:
 - 'Show a smiley face on the LED board'
 - 'Display letter A in blue at 20% brightness'
 - 'Scroll STAR upward at 100ms per frame in cyan'
-version: 1.2.0
+version: 1.3.0
 author: "AgentPixel"
 agent_created: true
-compatibility: 'Windows 10/11 x64; 需 CH582_RGB2812 灯板 USB 插入(VID:PID=0C21:0130)且已烧录配套固件; Python 3 + hidapi + pyserial'
+compatibility: 'Windows 10/11 x64; 需 AgentPixel 灯板 USB 插入(VID:PID=0C21:0130)且已烧录配套固件; Python 3 + hidapi + pyserial'
 ---
 
 # AgentPixel 灯板控制
 
-控制 CH582 RGB2812 固件驱动的 **8×8 WS2812 灯板（64 颗，VID:PID=0C21:0130）**。
+控制 AgentPixel 固件驱动的 **8×8 WS2812 灯板（64 颗，VID:PID=0C21:0130）**。
 所有操作通过 `scripts/led_control.py` 完成，支持 **HID（VibeKey 64B 帧）** 和 **CDC（AT 指令）** 双通道，默认 **auto**：HID 优先，找不到自动退化 CDC。
 
 ## 环境检查（首次必做）
@@ -50,7 +50,7 @@ python scripts/led_control.py mode BREATH GREEN 72 5 --board singlerow_18
 |---|---|---|---|---|
 | `square_8_8` | 8×8 阵列灯（默认） | 64 | 单颗沿四边绕圈（28 格） | 无 |
 | `singlerow_18` | 单列 18 颗灯 | 18 | 沿灯带线形跑 | `shape/char/draw/load/frame/scroll`、`mode PATTERN` |
-| `rgbw_4pwm` | CH582F 4 路 PWM 直驱 RGBW 灯珠 | 4 通道 | 线形 | `shape/char/draw/load/frame/scroll/stream/stream_scroll/rainbow`、`mode PATTERN/PIXELS/COLOR_WIPE/SCAN` |
+| `rgbw_4pwm` | 4 路 PWM 直驱 RGBW 灯珠 | 4 通道 | 线形 | `shape/char/draw/load/frame/scroll/stream/stream_scroll/rainbow`、`mode PATTERN/PIXELS/COLOR_WIPE/SCAN` |
 | `double_rgb` | **当前 4PWM 板的正式板级名**（硬件同 rgbw_4pwm） | 4 通道 | 线形 | 同 `rgbw_4pwm`；`rgbw/channel/fx` 均可用 |
 
 - 兼容别名：`squre_8_8`、`8x8` → `square_8_8`；`line18`、`single18` → `singlerow_18`；`4pwm`、`rgbw`、`rgbw4` → `rgbw_4pwm`；`doublergb`、`drgb` → `double_rgb`。
@@ -81,11 +81,11 @@ python scripts/led_control.py mode BREATH GREEN 72 5 --board singlerow_18
 
 ## 4 路 PWM RGBW 板（`rgbw_4pwm`）
 
-配套 4PWM 固件（CH582F QFN28，PWMX 直驱，无 WS2812；固件工程暂未随本仓库发布）：固件通道 R=PA12、G=PA13、B=PB4、W=PB7，3906Hz / 8bit。
+配套 4PWM 固件（4 路硬件 PWM 直驱 RGBW，共阳低有效；固件工程未随本仓库发布）。
 
 - **极性**：上板实测 **DATA=0 灭 / DATA=255 亮**（固件 `RGBW_POLAR=High_Level`）——
   `rgbw 0,0,0,0` 或 `off` 是灭灯，`rgbw 255,255,255,255` 是全亮。
-- **颜色映射**：用户板接线固件 G=PA13 实际是蓝灯、B=PB4 实际是绿灯。板级带
+- **颜色映射**：用户板实际接线 G 通道亮蓝灯、B 通道亮绿灯。板级带
   `color_remap_gb=True`，`rgbw`/`channel`/`mode` 在应用层自动把 G/B 对调，
   所以命令里的"绿/蓝"按**颜色语义**写即可，无需关心固件通道号。该映射只影响本板级。
 
@@ -267,7 +267,7 @@ python scripts/led_control.py stream_scroll STAR 20 RED left
 |---|---|---|
 | 64 颗 @60fps | 60.0fps，ACK 全对 | — |
 | 64 颗 火力全开 | 170~246fps | Python hidapi 每包 ~0.5ms（固件侧 ~500fps） |
-| 256 颗 全速 | **135.6fps 钳死** | SPI 刷写 7.4ms 硬顶 |
+| 256 颗 全速 | **135.6fps 钳死** | 整帧刷写 7.4ms 硬顶 |
 
 人眼 >60fps 无意义，常规用 30~60fps；高帧率主要给细腻渐变/视频用。256 颗时刷写是硬顶，跟通道无关。
 
@@ -323,7 +323,7 @@ python scripts/status_icon_show.py cycle 1.2 5         # 10 图标轮播, 1.2s/�
 
 ## 状态灯（WorkBuddy / Codex 会话状态联动）
 
-让灯板随 Agent 状态自动变色。由 `scripts/status_light.py` 实现：hook 把事件翻译成状态，再查映射表设灯效。想在灯色基础上叠加**形状图标**（箭头=运行/方框=停止等），见「状态图标 UI」章节（图标显示目前为手动命令，hook 联动可扩展）。
+让灯板随 Agent 状态自动变色。由 `scripts/status_light.py` 实现：hook 把事件翻译成状态，再查映射表设灯效。**hook 有两种实现**：①原生二进制 `hook/`（Rust，零 Python 依赖、~40ms 冷启动、GUI 子系统不弹黑框，`install` 自动探测，可从 GitHub Release 下载）②Python 回退（无二进制时自动使用）。映射的灯效串若用了 hook 原生不支持的命令（stream/scroll 等），原生 hook 会静默跳过——此时设 `AGENTPIXEL_FORCE_PYTHON_HOOK=1` 回退。想在灯色基础上叠加**形状图标**（箭头=运行/方框=停止等），见「状态图标 UI」章节（图标显示目前为手动命令，hook 联动可扩展）。
 
 **首次启用（一次性）**：
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """AgentPixel 灯板统一控制 CLI.
 
-控制 CH582 RGB2812 固件 (VID:PID=0C21:0130, 8x8=64 颗 WS2812):
+控制 AgentPixel 固件 (VID:PID=0C21:0130, 8x8=64 颗 WS2812):
   - 双通道: HID(VibeKey 64B 帧) 与 CDC(AT 指令); 默认 auto 自动选择
     (HID 优先, 找不到退化 CDC)
   - 模式控制: OFF/SINGLE/CHASE/BREATH/AUTO/PIXELS/RAINBOW/COLOR_WIPE/SCAN/PATTERN
@@ -87,12 +87,12 @@ BOARDS = {
     },
     "rgbw_4pwm": {
         "pixels": 4, "layout": "rgbw4", "chase": "linear",
-        "label": "CH582F 4路PWM RGBW 灯",
+        "label": "4路PWM RGBW 灯",
         # 4 路硬件 PWM 直驱 R/G/B/W, 没有 8x8 点阵缓冲, 也没有逐像素概念
         "denied_commands": ("shape", "char", "draw", "load", "frame", "scroll",
                             "stream", "stream_scroll", "rainbow"),
         "denied_modes": ("PATTERN", "PIXELS", "COLOR_WIPE", "SCAN"),
-        # 用户板接线: 固件 G=PA13 实际接蓝灯, 固件 B=PB4 实际接绿灯 (2026-12-19 实测)
+        # 用户板接线: 固件 G 通道实际接蓝灯, B 通道实际接绿灯 (2026-12-19 实测)
         # 顶层按颜色语义下发时, 在应用层把 G/B 对调再发给固件, 使"绿色"命令真的亮绿灯
         "color_remap_gb": True,
         # 支持固件自主动画 (HID 0x17 SET_FX / CDC AT+FX) 与 4 路直驱命令
@@ -102,7 +102,7 @@ BOARDS = {
     # "double_rgb" = 两组 RGB 语义通道的称呼; 固件仍是 R/G/B/W 四路 PWM.
     "double_rgb": {
         "pixels": 4, "layout": "rgbw4", "chase": "linear",
-        "label": "双 RGB / CH582F 4路PWM 灯",
+        "label": "双 RGB / 4路PWM 灯",
         "denied_commands": ("shape", "char", "draw", "load", "frame", "scroll",
                             "stream", "stream_scroll", "rainbow"),
         "denied_modes": ("PATTERN", "PIXELS", "COLOR_WIPE", "SCAN"),
@@ -216,7 +216,7 @@ class Channel:
     scroll/load)仅 HID, CDC 上会明确报错。"""
 
     def __init__(self, channel="auto", remap_gb=False):
-        # remap_gb=True: 顶层颜色语义 G<->B 对调后再下发 (用户板 PA13=蓝/PB4=绿)
+        # remap_gb=True: 顶层颜色语义 G<->B 对调后再下发 (用户板 G通道=蓝/B通道=绿)
         self.remap_gb = bool(remap_gb)
         req = (channel or "auto").lower()
         if req in ("hid", "auto"):

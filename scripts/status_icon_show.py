@@ -14,7 +14,10 @@
 import sys, os, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hid
+try:
+    import hid
+except ImportError:
+    sys.exit("缺少 hidapi: pip install hidapi pyserial  (CDC 通道不支持图标, 必须 HID)")
 import led_control as lc
 from status_icon8 import (ICONS, load_config, resolve_color, validate,
                           grid_to_rgb24, ascii_preview, CFG_PATH)

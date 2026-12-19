@@ -1,6 +1,6 @@
-# AgentPixel — CH582 WS2812 灯板控制 Skill
+# AgentPixel — WS2812 灯板控制 Skill
 
-用 USB（HID / CDC 双通道）控制 **CH582F + WS2812 8×8（64 颗）灯板**：跑马、呼吸、彩虹、翻滚动画、字母数字、自定义点阵、整帧流高帧率动画、表情/字符集图标、会话状态灯（颜色 + 形状图标）。
+用 USB（HID / CDC 双通道）控制 **WS2812 8×8（64 颗）灯板**：跑马、呼吸、彩虹、翻滚动画、字母数字、自定义点阵、整帧流高帧率动画、表情/字符集图标、会话状态灯（颜色 + 形状图标）。
 
 也可作为 **WorkBuddy Skill** 安装：让 AI 助手直接点亮你的灯板。
 
@@ -16,10 +16,11 @@ python scripts/status_light.py install                   # 注册会话状态灯
 
 | 项 | 说明 |
 |---|---|
-| MCU | CH582F（QFN28），USB 复合设备 |
 | 灯板 | WS2812 8×8 = 64 颗（VID:PID `0C21:0130`） |
 | USB | MI_00 = HID（VibeKey 64B 帧），MI_01 = CDC-ACM（AT 指令） |
-| 刷新 | SPI 2.5MHz + 3bit 编码，64 颗整帧 1.9ms；256 颗 7.4ms |
+| 刷新 | 64 颗整帧 1.9ms；256 颗 7.4ms |
+
+> 主控芯片与固件工程细节不在本仓库范围内。
 
 **固件版本要求**：基础模式/图案/翻滚需 FW≥1.1；整帧流（stream / stream_scroll / 状态图标）需 **FW≥2.1-STREAM**（HID 0x14 命令）。配套固件工程暂未随本仓库发布。
 
@@ -34,11 +35,41 @@ python scripts/status_light.py install                   # 注册会话状态灯
 ## 安装
 
 ```bash
-pip install hidapi pyserial
-python scripts/led_control.py info     # 灯板在线会返回 FW/PIXELS/MODE
+pip install -r requirements.txt      # hidapi + pyserial
+python scripts/led_control.py info   # 灯板在线会返回 FW/PIXELS/MODE
 ```
 
-作为 **WorkBuddy Skill** 使用：把仓库打包 zip 上传到 WorkBuddy 技能市场，或直接拷贝到 `~/.workbuddy/skills/agent-pixel/`。
+依赖缺失时命令会直接给出可复制的 pip 提示。**仅装 pyserial（无 hidapi）时 CDC 通道可用**（基础模式/颜色/亮度/info），但字模/图案/翻滚/帧写入/整帧流/状态图标这类需要 HID 帧的功能不可用。
+
+### 作为 WorkBuddy Skill
+
+两种方式任选：
+
+1. **技能市场上传**：把本仓库打包 zip 上传到 WorkBuddy 技能市场（或从 Release 下载 `agent-pixel.zip`）；
+2. **手动安装**：整个目录拷贝到 `~/.workbuddy/skills/agent-pixel/`。
+
+安装后在 WorkBuddy 里直接说"灯板显示笑脸"即可。
+
+### 作为 Codex / 独立 CLI
+
+```bash
+# 1. 装依赖 + 确认灯板
+pip install -r requirements.txt
+python scripts/led_control.py info
+
+# 2. 注册会话状态灯 hook（Codex hooks.json 自动写入，幂等，带备份）
+python scripts/status_light.py install
+python scripts/status_light.py show          # 查看当前映射
+python scripts/status_light.py set idle mode BREATH GREEN 72
+```
+
+- hook 注册使用 **PATH 上的 python/pythonw**（可用环境变量 `AGENTPIXEL_PYTHON` 指定解释器）；Python 升级/移动后重跑 `install` 即可刷新。
+- Codex 会话里 agent 可直接调用 `python scripts/led_control.py <命令>` 控制灯板。
+- 卸载：`python scripts/status_light.py uninstall`。
+
+### 下载
+
+GitHub Release 提供：① `agent-pixel-hook.exe`（Windows x64，hook 原生二进制）② `agent-pixel.zip`（WorkBuddy skill 上传包）。放入 `~/.workbuddy/agent-pixel/bin/` 后重跑 `install` 即切换到原生 hook。
 
 ## 能力速查
 
@@ -65,9 +96,21 @@ python scripts/led_control.py info     # 灯板在线会返回 FW/PIXELS/MODE
 |---|---|---|
 | 64 颗 @60fps 定速 | 60.0 | — |
 | 64 颗 全速 | 170–246 | Python hidapi 每包 ~0.5ms（固件侧 ~500fps） |
-| 256 颗 全速 | 135.6 | SPI 刷写 7.4ms 硬顶 |
+| 256 颗 全速 | 135.6 | 整帧刷写 7.4ms 硬顶 |
 
 ## 状态灯（Agent 会话联动）
+
+两种 hook 实现：
+
+| | 原生二进制（推荐） | Python 回退 |
+|---|---|---|
+| 依赖 | 无（单 exe） | python + hidapi |
+| 冷启动 | ~40ms | ~150ms |
+| 黑框 | 无（GUI 子系统） | pythonw 规避 |
+
+`status_light.py install` 自动探测：按序找环境变量 `AGENTPIXEL_HOOK_EXE`、`skill bin/`、仓库 `hook/target/`、`~/.workbuddy/agent-pixel/bin/` 里的 `agent-pixel-hook.exe`，找到即注册原生 hook；找不到回退 Python。源码在 [`hook/`](hook/)（Rust，`cargo build --release`）。
+
+
 
 `status_light.py install` 注册 hook 后，WorkBuddy/Codex 的会话事件自动驱动灯效：`SessionStart/UserPromptSubmit/PreToolUse/PostToolUse/Stop/SessionEnd` → `running/busy/waiting/idle/offline`。映射存 `~/.workbuddy/agent-pixel/status_map.json`，`set` 命令改映射，支持按板级切换默认值、同状态去重、idle 优先级保持。
 

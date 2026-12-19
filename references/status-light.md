@@ -62,7 +62,7 @@ Qoder 无标准 hooks 文件，用 `status_light.py --agent qoder --state <状�
 
 `map` 的值就是 `led_control.py` 的参数串，可填任何命令（mode / shape / char / scroll / rainbow / rainbow_breath / off）。脚本自动补齐未指定的 `--channel` / `--board` / `--bright`，显式写的优先。`channel` 默认 `auto`（HID 优先，找不到退化 CDC）。
 
-**板级**：`board` 可选 `square_8_8`（8×8 阵列 64 颗）、`singlerow_18`（单列 18 颗）、`rgbw_4pwm` / `double_rgb`（CH582F 4 路 PWM，4 通道）。每次下发自动带 `--board`，由板级定义决定颗数。当前配置 `board=double_rgb`（当前这块 4PWM 板的正式板级名）。`pixels` 默认 `null` = 跟随板级颗数。注意 `singlerow_18` 不支持图案/字模/翻滚/帧写入与 `PATTERN` 模式；4PWM 板不支持全部 8×8 点阵类命令。
+**板级**：`board` 可选 `square_8_8`（8×8 阵列 64 颗）、`singlerow_18`（单列 18 颗）、`rgbw_4pwm` / `double_rgb`（4 路 PWM 直驱 RGBW，4 通道）。每次下发自动带 `--board`，由板级定义决定颗数。当前配置 `board=double_rgb`（当前这块 4PWM 板的正式板级名）。`pixels` 默认 `null` = 跟随板级颗数。注意 `singlerow_18` 不支持图案/字模/翻滚/帧写入与 `PATTERN` 模式；4PWM 板不支持全部 8×8 点阵类命令。
 
 **默认映射随板级走**：`map_board` 记录当前 `map` 属于哪个板级。用 `set-board <板级>` 切换时自动把 `map` 重置为该板默认（并清去重状态），旧板自定义映射不会串到新板。若手动改了 `board` 而没动 `map_board`，`load_config` 会按新板级默认重建 `map`（用户自定义丢失是刻意的，防止灯效不兼容）。
 

@@ -315,10 +315,51 @@ def _pythonw():
     return p if os.path.isfile(p) else sys.executable
 
 
+def _hook_exe():
+    """hook 命令解释器: 环境变量覆盖 > PATH 上的 pythonw/python > 安装时解释器.
+    用裸名走 PATH, python 升级/移动后不失效(升级后重跑 install 即可刷新)."""
+    env = os.environ.get("AGENTPIXEL_PYTHON")
+    if env:
+        return env
+    for name in ("pythonw.exe", "python"):
+        for d in os.environ.get("PATH", "").split(os.pathsep):
+            if os.path.isfile(os.path.join(d, name)):
+                return name
+    return _pythonw()
+
+
+def _hook_native():
+    """探测原生 hook 二进制 agent-pixel-hook.exe (v1.3.0+, 零 Python 依赖).
+    优先级: 环境变量 > skill bin/ > 仓库 hook/target > 用户目录 bin/.
+    AGENTPIXEL_FORCE_PYTHON_HOOK=1 强制走 Python hook."""
+    if os.environ.get("AGENTPIXEL_FORCE_PYTHON_HOOK", "").strip().lower() in ("1", "true", "yes"):
+        return None
+    env = os.environ.get("AGENTPIXEL_HOOK_EXE")
+    if env and os.path.isfile(env):
+        return env
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [
+        os.path.join(here, "bin", "agent-pixel-hook.exe"),
+        os.path.join(here, os.pardir, "hook", "target", "x86_64-pc-windows-gnu",
+                     "release", "agent-pixel-hook.exe"),
+        os.path.join(here, os.pardir, "hook", "target", "release", "agent-pixel-hook.exe"),
+        os.path.join(os.path.expanduser("~"), ".workbuddy", "agent-pixel", "bin",
+                     "agent-pixel-hook.exe"),
+    ]
+    for c in cands:
+        if os.path.isfile(c):
+            return os.path.normpath(c)
+    return None
+
+
 def _hook_entry(agent, event):
-    pyw = _pythonw()
-    script = os.path.abspath(__file__)
-    cmd = '"%s" "%s" --agent %s --event %s' % (pyw, script, agent, event)
+    exe = _hook_native()
+    if exe:
+        cmd = '"%s" hook --agent %s --event %s' % (exe, agent, event)
+    else:
+        pyw = _hook_exe()
+        script = os.path.abspath(__file__)
+        cmd = '"%s" "%s" --agent %s --event %s' % (pyw, script, agent, event)
     return {
         "name": GROUP,
         "matcher": "*",
