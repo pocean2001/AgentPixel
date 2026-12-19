@@ -108,7 +108,7 @@ GitHub Release 提供：① `agent-pixel-hook.exe`（Windows x64，hook 原生�
 | 冷启动 | ~40ms | ~150ms |
 | 黑框 | 无（GUI 子系统） | pythonw 规避 |
 
-`status_light.py install` 自动探测：按序找环境变量 `AGENTPIXEL_HOOK_EXE`、`skill bin/`、仓库 `hook/target/`、`~/.workbuddy/agent-pixel/bin/` 里的 `agent-pixel-hook.exe`，找到即注册原生 hook；找不到回退 Python。源码在 [`hook/`](hook/)（Rust，`cargo build --release`）。
+`status_light.py install` 自动探测：按序找环境变量 `AGENTPIXEL_HOOK_EXE`、`skill bin/`、仓库 `bin/`、`~/.workbuddy/agent-pixel/bin/` 里的 `agent-pixel-hook.exe`，找到即注册原生 hook；找不到回退 Python。仓库仅发行预编译二进制 [`bin/agent-pixel-hook.exe`](bin/agent-pixel-hook.exe)（Windows x64，GUI 子系统，不依赖 Python/Rust 工具链）。
 
 
 

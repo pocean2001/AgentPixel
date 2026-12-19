@@ -340,6 +340,7 @@ def _hook_native():
     here = os.path.dirname(os.path.abspath(__file__))
     cands = [
         os.path.join(here, "bin", "agent-pixel-hook.exe"),
+        os.path.join(here, os.pardir, "bin", "agent-pixel-hook.exe"),
         os.path.join(here, os.pardir, "hook", "target", "x86_64-pc-windows-gnu",
                      "release", "agent-pixel-hook.exe"),
         os.path.join(here, os.pardir, "hook", "target", "release", "agent-pixel-hook.exe"),

@@ -323,7 +323,7 @@ python scripts/status_icon_show.py cycle 1.2 5         # 10 图标轮播, 1.2s/�
 
 ## 状态灯（WorkBuddy / Codex 会话状态联动）
 
-让灯板随 Agent 状态自动变色。由 `scripts/status_light.py` 实现：hook 把事件翻译成状态，再查映射表设灯效。**hook 有两种实现**：①原生二进制 `hook/`（Rust，零 Python 依赖、~40ms 冷启动、GUI 子系统不弹黑框，`install` 自动探测，可从 GitHub Release 下载）②Python 回退（无二进制时自动使用）。映射的灯效串若用了 hook 原生不支持的命令（stream/scroll 等），原生 hook 会静默跳过——此时设 `AGENTPIXEL_FORCE_PYTHON_HOOK=1` 回退。想在灯色基础上叠加**形状图标**（箭头=运行/方框=停止等），见「状态图标 UI」章节（图标显示目前为手动命令，hook 联动可扩展）。
+让灯板随 Agent 状态自动变色。由 `scripts/status_light.py` 实现：hook 把事件翻译成状态，再查映射表设灯效。**hook 有两种实现**：①原生二进制 `agent-pixel-hook.exe`（预编译，零 Python 依赖、~40ms 冷启动、GUI 子系统不弹黑框，`install` 自动探测，仓库 `bin/` 或 GitHub Release 均可获取）②Python 回退（无二进制时自动使用）。映射的灯效串若用了 hook 原生不支持的命令（stream/scroll 等），原生 hook 会静默跳过——此时设 `AGENTPIXEL_FORCE_PYTHON_HOOK=1` 回退。想在灯色基础上叠加**形状图标**（箭头=运行/方框=停止等），见「状态图标 UI」章节（图标显示目前为手动命令，hook 联动可扩展）。
 
 **首次启用（一次性）**：
 
