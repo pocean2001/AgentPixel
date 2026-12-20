@@ -23,53 +23,51 @@ tr:nth-child(even) td{background:#fbfcfd}ul{margin:10px 0;padding-left:24px}li{m
 <body>
 <div class="wrap">
 <h1>AgentPixel double_rgb 板 · 到手测试指南</h1>
-<blockquote>适用板子: double_rgb（CH582F 四路 PWM 直驱 4 颗 LED：R/G/B/W，USB HID）。<br>全部命令均已上板实测（2026-12-20, FW 1.1-4PWM）。预期输出为实录原文，可直接对照。</blockquote>
+<blockquote>适用板子: <strong>double_rgb</strong>（四路 RGBW 灯板，USB 即插即用）。<br>全文只讲板型与可观察现象，不涉及芯片、固件或内部协议细节。</blockquote>
 <h2>Quickstart · 在 WorkBuddy 里直接说（推荐）</h2>
-<p>无需记命令——把下面提示词<strong>逐条</strong>粘贴给 WorkBuddy，观察板子反应。提示词里带上"double_rgb / 4PWM 板"确保选对板级。</p>
+<p>无需记命令——把下面提示词<strong>逐条</strong>粘贴给 WorkBuddy，观察板子反应。提示词里带上"double_rgb / 四路 RGBW 板"确保选对板型。</p>
 <h3>基础应用：把灯板配成 WorkBuddy 状态灯（先跑这组）</h3>
-<table><thead><tr><th>提示词</th><th>预期结果</th></tr></thead><tbody><tr><td><code>把 AgentPixel 配置成 WorkBuddy 状态灯，装上 hook 并启用</code></td><td><code>status_light.py install</code> + <code>enable</code> 成功；之后会话事件自动驱动灯板</td></tr><tr><td><code>模拟 busy 状态给我看</code></td><td>红色快闪（<code>fx BLINK 5 0 255 RED</code>）</td></tr><tr><td><code>切换到 idle 看看</code></td><td>绿色呼吸（<code>fx BREATH 150 0 200 GREEN</code>）</td></tr><tr><td><code>把状态灯停掉，我要手动控制灯</code></td><td><code>enabled=false</code>，hook 整体让路（手动灯效不会被覆盖）</td></tr><tr><td><code>恢复状态灯联动</code></td><td>重新 <code>enable</code>，hook 下次事件恢复自动切换</td></tr></tbody></table>
-<h3>其他快速测试（确认硬件与灯效）</h3>
-<table><thead><tr><th>提示词</th><th>预期结果</th></tr></thead><tbody><tr><td><code>读一下 AgentPixel 板子的信息，是什么固件？</code></td><td>回报 <code>FW=1.1-4PWM</code>、<code>CAPS=41</code>、<code>PIXELS=4</code></td></tr><tr><td><code>把 double_rgb 板点亮红灯</code></td><td>红色常亮</td></tr><tr><td><code>把灯设成蓝色呼吸，周期 3 秒</code></td><td>蓝色缓慢呼吸（3s 一轮）</td></tr><tr><td><code>依次点亮红、绿、蓝、白四个通道，每个亮 1 秒</code></td><td>四通道依次流过后保持最后状态</td></tr><tr><td><code>把 8 种 FX 动画都跑一遍，每种 3 秒</code></td><td>红闪→呼吸→彩虹循环等模式依次切换</td></tr><tr><td><code>现在把灯全关掉</code></td><td>四灯全灭，<code>MODE=0</code></td></tr></tbody></table>
+<table><thead><tr><th>提示词</th><th>预期结果</th></tr></thead><tbody><tr><td><code>把 AgentPixel 配置成 WorkBuddy 状态灯，装上 hook 并启用</code></td><td>配置成功；之后会话事件自动驱动灯板</td></tr><tr><td><code>模拟 busy 状态给我看</code></td><td>红色快闪</td></tr><tr><td><code>切换到 idle 看看</code></td><td>绿色呼吸</td></tr><tr><td><code>把状态灯停掉，我要手动控制灯</code></td><td>状态灯整体让路，手动灯效不会被覆盖</td></tr><tr><td><code>恢复状态灯联动</code></td><td>重新启用，下次事件恢复自动切换</td></tr></tbody></table>
+<h3>其他快速测试（确认灯板与灯效）</h3>
+<table><thead><tr><th>提示词</th><th>预期结果</th></tr></thead><tbody><tr><td><code>读一下 AgentPixel 板子的信息，是什么板型？</code></td><td>回报 <code>double_rgb</code> 板已连接、四路通道就绪</td></tr><tr><td><code>把 double_rgb 板点亮红灯</code></td><td>红色常亮</td></tr><tr><td><code>把灯设成蓝色呼吸，周期 3 秒</code></td><td>蓝色缓慢呼吸（3 秒一轮）</td></tr><tr><td><code>依次点亮红、绿、蓝、白四个通道，每个亮 1 秒</code></td><td>四通道依次流过后保持最后状态</td></tr><tr><td><code>把 8 种灯效都跑一遍，每种 3 秒</code></td><td>常亮→快闪→呼吸→彩虹循环等依次切换</td></tr><tr><td><code>现在把灯全关掉</code></td><td>四灯全灭</td></tr></tbody></table>
 <p><strong>注意事项</strong>：</p>
-<ul><li>手动灯效命令（含上面这些）会自动暂停 hook 状态灯，板子不再被会话状态覆盖——这是预期行为；要恢复自动联动，说 <code>恢复 AgentPixel 状态灯联动</code>。</li><li>状态灯 <code>apply busy/idle</code> 前若处于暂停态会直接跳过，必须先 <code>enable</code>（"恢复状态灯联动"提示词就是干这个的）。</li><li>若 WorkBuddy 回报"未声明 RGB 能力"或 NAK <code>status=0x03</code>，多半是线上还插着 VibeKey VK1 键盘（同 VID:PID 但旧固件），拔掉同 VID 设备后再试。</li><li>板级名就写 <code>double_rgb</code>（或"4PWM 板"），别用 <code>rgbw_4pwm</code>。</li></ul>
+<ul><li>手动灯效命令（含上面这些）会自动暂停状态灯联动，板子不再被会话状态覆盖——这是预期行为；要恢复自动联动，说 <code>恢复 AgentPixel 状态灯联动</code>。</li><li>模拟 busy / idle 前若处于暂停态会直接跳过，必须先"恢复状态灯联动"。</li><li>板型名用 <code>double_rgb</code>（或"四路 RGBW 板"），别用其他名字。</li></ul>
 <h2>Advanced · 脚本命令逐项测试</h2>
 <p>以下命令在 <code>scripts/</code> 目录下执行。准备：</p>
 <pre><code>pip install hidapi
 cd &lt;skill目录&gt;/scripts        # 或 AgentPixel 仓库 scripts/</code></pre>
-<ul><li>板子 USB 插入即上电；上电瞬间四灯会全亮一下（自检），属正常。</li><li>本指南所有命令都带 <code>--board double_rgb</code>（该板级已含 G/B 物理接线对调修正，命令里的颜色即物理颜色）。</li></ul>
-<h3>1. 握手自检（板子识别）</h3>
+<ul><li>板子 USB 插入即上电；上电瞬间四灯会全亮一下（自检），属正常。</li><li>所有命令都带 <code>--board double_rgb</code>，命令里的颜色即看到的物理颜色。</li></ul>
+<h3>1. 连接自检</h3>
 <pre><code>python led_control.py --board double_rgb info
 python led_control.py --board double_rgb version</code></pre>
-<p><strong>预期</strong>（关键字段逐项核对）：</p>
-<pre><code>INFO: FW=1.1-4PWM VER=1.1 CAPS=41 PIXELS=4 MODE=0 PARAM=0 BRIGHT=255 CH=4 DUTY=0,0,0,0</code></pre>
-<table><thead><tr><th>字段</th><th>合格值</th><th>含义</th></tr></thead><tbody><tr><td>FW / VER</td><td><code>1.1-4PWM</code> / <code>1.1</code></td><td>固件版本（FX 动画要求 ≥1.1）</td></tr><tr><td>CAPS</td><td><code>41</code> (0x41)</td><td>bit0=FX 自主动画 ✓ bit6=RGB ✓</td></tr><tr><td>PIXELS / CH</td><td><code>4</code> / <code>4</code></td><td>四路通道在位</td></tr></tbody></table>
-<p>✗ 若 info 无输出：换 USB 口 / 检查是否有其他程序占用 HID（关闭 VibeKey/AgentPixel 相关 hook 后重试）。</p>
+<p><strong>预期</strong>：有板子信息输出即表示已连上；读到的板型为 <code>double_rgb</code>，四路通道就绪。</p>
+<p>✗ 若没有输出：换 USB 口；关掉其他占用灯板的程序后重试。</p>
 <h3>2. 四通道独立测试（rgbw / channel）</h3>
 <pre><code># 逐通道点亮，每条执行后目测对应颜色常亮
 python led_control.py --board double_rgb rgbw 255,0,0,0    # 红亮
 python led_control.py --board double_rgb rgbw 0,255,0,0    # 绿亮
 python led_control.py --board double_rgb rgbw 0,0,255,0    # 蓝亮
 python led_control.py --board double_rgb rgbw 0,0,0,255    # 白亮</code></pre>
-<p><strong>预期</strong>：每条命令回显 <code>已设 4 路 PWM: R=.. G=.. B=.. W=.. 亮度=255</code>，且 INFO 里 <code>DUTY=</code> 对应通道为 255（DUTY 显示的是固件原始通道序，绿/蓝位置与物理对调是<strong>正常的</strong>——remap 在上位机板级处理）。</p>
+<p><strong>预期</strong>：每条命令回显 <code>已设 4 路 PWM: R=.. G=.. B=.. W=.. 亮度=255</code>，对应颜色常亮。</p>
 <p>单通道调试（级别 0..255）：</p>
 <pre><code>python led_control.py --board double_rgb channel 1 255     # 逻辑绿全亮</code></pre>
 <p><strong>预期</strong>：<code>已设通道 1 = 255 亮度=255</code>，绿灯常亮。通道号 = 逻辑序 0=红 1=绿 2=蓝 3=白。</p>
-<h3>3. FX 自主动画（固件端自主推进，下发一次即可）</h3>
-<table><thead><tr><th>命令</th><th>预期现象</th></tr></thead><tbody><tr><td><code>fx STATIC 0 0 255 RED</code></td><td>红色常亮</td></tr><tr><td><code>fx BLINK 5 0 255 RED</code></td><td>红色快闪（周期 = speed×20ms，5→100ms）</td></tr><tr><td><code>fx BREATH 150 0 255 BLUE</code></td><td>蓝色呼吸，周期 3 秒（150×20ms）</td></tr><tr><td><code>fx BREATH 75 0 200 GREEN</code></td><td>绿色呼吸，周期 1.5 秒</td></tr><tr><td><code>fx STROBE 10 0 255 WHITE</code></td><td>白色频闪</td></tr><tr><td><code>fx HEARTBEAT 75 0 255 RED</code></td><td>红色心跳（双搏动）节奏，周期 1.5s</td></tr><tr><td><code>fx CROSSFADE 150 0 255 RED BLUE</code></td><td>红⇄蓝渐变，周期 3s</td></tr><tr><td><code>fx HUECYCLE 150 0 255</code></td><td>彩虹色循环轮转（hue 速度 ≈ speed×0.7°/s）</td></tr></tbody></table>
-<p>每条成功回显：<code>ACK status=0</code> + <code>已设 FX &lt;模式&gt; speed=..(hue=..) 亮度=.. 色A=(..) 色B=(..)</code>。 <strong>色A/色B 校验</strong>：<code>fx BREATH 150 0 255 BLUE</code> 两色都应是 <code>(0, 0, 255)</code>——若色A 变红，说明把颜色写进了 hue 槽（hue=0 才是"不换色"）。</p>
-<h3>4. 状态灯（hook 联动，可选）</h3>
+<h3>3. 灯效自主动画（下发一次即可持续播放）</h3>
+<table><thead><tr><th>命令</th><th>预期现象</th></tr></thead><tbody><tr><td><code>fx STATIC 0 0 255 RED</code></td><td>红色常亮</td></tr><tr><td><code>fx BLINK 5 0 255 RED</code></td><td>红色快闪（约 100ms 一轮）</td></tr><tr><td><code>fx BREATH 150 0 255 BLUE</code></td><td>蓝色呼吸，约 3 秒一轮</td></tr><tr><td><code>fx BREATH 75 0 200 GREEN</code></td><td>绿色呼吸，约 1.5 秒一轮</td></tr><tr><td><code>fx STROBE 10 0 255 WHITE</code></td><td>白色频闪</td></tr><tr><td><code>fx HEARTBEAT 75 0 255 RED</code></td><td>红色心跳（双搏动）节奏</td></tr><tr><td><code>fx CROSSFADE 150 0 255 RED BLUE</code></td><td>红⇄蓝渐变，约 3 秒一轮</td></tr><tr><td><code>fx HUECYCLE 150 0 255</code></td><td>彩虹色循环轮转</td></tr></tbody></table>
+<p>每条成功回显：<code>ACK status=0</code> 和 <code>已设 FX &lt;模式&gt; ...</code>。 <strong>颜色校验</strong>：<code>fx BREATH 150 0 255 BLUE</code> 的两个颜色都应是蓝色——若出现红色，说明颜色写错了位置。</p>
+<h3>4. 状态灯（可选）</h3>
 <pre><code>python status_light.py install          # 注册 WorkBuddy hook（幂等，自动备份）
 python status_light.py apply busy       # 手动测: 红快闪
 python status_light.py apply idle       # 绿呼吸</code></pre>
-<p><strong>预期</strong>：<code>apply busy</code> → 红色快闪（fx BLINK RED）；<code>apply idle</code> → 绿色呼吸（fx BREATH GREEN）。之后 hook 随会话事件自动切换。</p>
-<p><strong>手动灯效与状态灯的互斥（v1.3.1 起）</strong>：命令行直调任何灯效命令（fx/rgbw/mode/off 等）会自动暂停 hook 状态灯（提示 <code>hook 状态灯已自动暂停</code>），手动效果不被覆盖；恢复：</p>
+<p><strong>预期</strong>：<code>apply busy</code> → 红色快闪；<code>apply idle</code> → 绿色呼吸。之后 hook 随会话事件自动切换。</p>
+<p><strong>手动灯效与状态灯的互斥</strong>：命令行直调任何灯效命令（off/fx/rgbw/mode 等）会自动暂停状态灯（提示 <code>hook 状态灯已自动暂停</code>），手动效果不被覆盖；恢复：</p>
 <pre><code>python status_light.py enable</code></pre>
 <h3>5. 收尾</h3>
 <pre><code>python led_control.py --board double_rgb off
 python led_control.py --board double_rgb info</code></pre>
-<p><strong>预期</strong>：<code>off</code> 回显 <code>OK</code>；INFO <code>MODE=0 ... DUTY=0,0,0,0</code> 四灯全灭。</p>
+<p><strong>预期</strong>：<code>off</code> 回显 <code>OK</code>；四灯全灭。</p>
 <h3>6. 快速排障</h3>
-<table><thead><tr><th>现象</th><th>处理</th></tr></thead><tbody><tr><td>info 无输出</td><td>hidapi 未装 / 被占用；<code>pip install hidapi</code>，关掉其他占用方重插</td></tr><tr><td>fx 提示"需要 4路PWM 板级"</td><td>命令漏了 <code>--board double_rgb</code></td></tr><tr><td>颜色不对（红绿蓝错位）</td><td>板级没写对；<code>--board double_rgb</code> 已内置 G/B 修正，不要用 rgbw_4pwm 名字手动改线</td></tr><tr><td>状态灯一直不亮</td><td><code>status_map.json</code> 的 <code>enabled</code> 是否为 false（手动命令会自动暂停）；<code>status_light.py enable</code></td></tr><tr><td>hook 报"未声明 RGB 能力"</td><td>在线的不是本板（VibeKey VK1 旧固件无 bit6）——拔掉其他同 VID 设备再试</td></tr></tbody></table>
+<table><thead><tr><th>现象</th><th>处理</th></tr></thead><tbody><tr><td>info 无输出</td><td>检查依赖是否安装、灯板是否被其他程序占用；换 USB 口重试</td></tr><tr><td>灯效命令提示"需要四路 RGBW 板级"</td><td>命令漏了 <code>--board double_rgb</code></td></tr><tr><td>颜色红绿蓝错位</td><td>板型没写对；用 <code>--board double_rgb</code> 即可，不要手动改线</td></tr><tr><td>状态灯一直不亮</td><td>手动灯效会自动暂停状态灯；跑 <code>status_light.py enable</code> 恢复</td></tr><tr><td>灯效下发失败</td><td>先拔掉其他同类灯板，只留 double_rgb 再试</td></tr></tbody></table>
 </div>
 </body>
 </html>
