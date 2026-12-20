@@ -116,6 +116,14 @@ python scripts/status_light.py disable
 - `status_light.py apply <state>` 显式测试**不受窗口限制**（bypass_hold）。
 - 调整窗口：`status_map.json` 加 `"idle_hold_sec": 秒`（0 = 关闭保持机制）。
 
+### 手动灯效 → hook 状态灯自动暂停（v1.3.1 起）
+
+命令行直调 `led_control.py` 的灯效命令（off/mode/fx/rgbw/channel/shape/rainbow/rainbow_breath/char/draw/load/frame/stream/stream_scroll/scroll）会**自动把 `status_map.json` 的 `enabled` 置 false**——hook 状态灯整体暂停（所有状态都让路，不限时），手动灯效不被任何 hook 事件覆盖。命令行会提示 `hook 状态灯已自动暂停 (恢复: python status_light.py enable)`。
+
+- 恢复：`python status_light.py enable`（会同时清掉 manual_hold 保持窗口，启用即刻接管）。
+- `info` / `version` / `boards` 纯查询不触发暂停。
+- `status_light.py` 内部复用 `led_control.run()` 下发映射灯效不走此逻辑（`_MANUAL` 标志区分），不会自暂停。
+
 ## 排障
 
 | 现象 | 原因 / 处理 |
