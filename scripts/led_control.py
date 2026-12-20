@@ -543,6 +543,8 @@ def usage():
   led_control.py stream_scroll <源> [fps] [颜色] [left|right]  整帧流滑入滑出滚动
   led_control.py off                           熄灯
 
+手动灯效(非 info/version)会自动暂停 hook 状态灯; 恢复: python status_light.py enable
+
 实时帧流(stream):
   上位机逐帧推整帧, 固件哑渲染, 刷新率完全由主机侧控制(实测64颗可到170fps+).
   效果: slide(亮度波滑动) / comet(彗星跑点) / breath(全局呼吸,感知曲线x^2.2)
@@ -639,6 +641,10 @@ def main():
         return
 
     check_board(board, cmd, args)
+
+    # 手动灯效: 先暂停 hook 状态灯 (命令行直调才生效; status_light 复用 run() 不触发)
+    if _MANUAL and cmd in LIGHT_CMDS:
+        _pause_status_light()
 
     ch = Channel(channel, remap_gb=board.get("color_remap_gb", False))
     try:
@@ -1238,6 +1244,33 @@ FONT5x7 = {
 
 
 _MANUAL = False   # 命令行直接调用时置 True; status_light 复用 run() 时不置位
+
+# 会改变灯效的命令 (手动下发即暂停 hook 状态灯; info/version/boards 除外)
+LIGHT_CMDS = ("off", "mode", "rgbw", "channel", "fx", "shape", "rainbow",
+              "rainbow_breath", "char", "draw", "load", "frame",
+              "stream", "stream_scroll", "scroll")
+
+
+def _pause_status_light():
+    """手动灯效命令自动暂停 hook 状态灯 (status_map.json enabled=False).
+    hook 下次触发即整体让路(不再限时 idle_hold), 恢复: status_light.py enable.
+    静默失败, 不影响灯效主流程."""
+    try:
+        import json
+        d = os.path.join(os.path.expanduser("~"), ".workbuddy", "agent-pixel")
+        p = os.path.join(d, "status_map.json")
+        if not os.path.exists(p):
+            return   # 状态灯从未安装, 无需暂停
+        with open(p, encoding="utf-8") as f:
+            cfg = json.load(f)
+        if not cfg.get("enabled", True):
+            return   # 已暂停过, 不重复提示
+        cfg["enabled"] = False
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        print("hook 状态灯已自动暂停 (恢复: python status_light.py enable)")
+    except Exception:
+        pass
 
 
 def _write_manual_hold():

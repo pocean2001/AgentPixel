@@ -584,6 +584,8 @@ def config_command(sub, args):
     if sub in ("enable", "disable"):
         cfg["enabled"] = (sub == "enable")
         save_config(cfg)
+        if sub == "enable":
+            _clear_hold()   # 清掉手动保持窗口, 启用即刻接管
         say("状态灯已%s" % ("启用" if cfg["enabled"] else "禁用"))
         return 0
     say("未知配置命令: %s" % sub)
