@@ -3,3 +3,4 @@ __pycache__/
 dist/
 hook/target/
 hook/
+references/protocol.md

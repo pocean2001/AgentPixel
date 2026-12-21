@@ -66,7 +66,7 @@ python led_control.py --board double_rgb rgbw 0,0,255,0    # 蓝亮
 python led_control.py --board double_rgb rgbw 0,0,0,255    # 白亮
 ```
 
-**预期**：每条命令回显 `已设 4 路 PWM: R=.. G=.. B=.. W=.. 亮度=255`，对应颜色常亮。
+**预期**：每条命令回显 `已设 4 路: R=.. G=.. B=.. W=.. 亮度=255`，对应颜色常亮。
 
 单通道调试（级别 0..255）：
 
